@@ -1,0 +1,581 @@
+
+act as SE create React native peoject for this EleGuard-LK
+ 
+when open the app first there must me elephent logo like lording animation 
+
+create a  project frist must be login side 
+
+ reqest :
+
+        
+    private String username;
+    private String password;
+
+respond :
+
+    private  String  id;
+  private String  name;
+  private  boolean  error;
+  private  String massge;
+  private  String access_token;
+  private  String  role;
+
+
+then it also must set to the register slide
+   
+Respond
+    private String username;
+    private String password;
+    private String email;
+    private LocalDateTime createddate;
+    private String fullname;
+    private String phonemumber;
+    private String location;
+    private String language;
+    private String province;
+    private String district;
+    private String  village;
+    private String exactlocation;
+    private List<String> crops;
+    private String type;
+
+reqest :
+
+
+    private String fullname;
+    private String id;
+    private String massage;
+    private boolean error;
+
+and when use loginand role is admin then lording admin slide
+if user then User Slide and we use jwt joken that given when use login respond data this must sent as a beare token 
+
+
+userpage 
+
+ this page is for farmers it contain a (uploeded image) like in a 14 sections but cultivation area must be devided into  like grapge char 
+
+ and each samll squre link with the nearset senction/ snsor if 
+
+
+((((---
+
+ what is the login use to diplay these prediction in heatmapMay 2Claude responded: The logic is the distance-decay calculation I showed — let me explain it step by step very clearly.The logic is the distance-decay calculation I showed — let me explain it step by step very clearly.
+
+The Core Idea
+You have 14 border sections each with a risk level from the API.
+You have inner grid squares (chess board).
+The question is: what color should each inner square be?
+The answer:
+
+Each square looks at all 14 sections, finds which one is most threatening relative to its distance, and takes that color.
+
+
+Step by Step Logic
+Step 1 — Give Each Risk Level a Number
+SAFE     = 0
+LOW      = 1
+MEDIUM   = 2
+HIGH     = 3
+CRITICAL = 4
+Why? Because math needs numbers, not words.
+
+Step 2 — Give Every Section a Position on the Grid
+Imagine your whole heatmap is a 10×10 coordinate grid:
+(0,0)─────────────────(0,9)
+  |                      |
+  |   inner squares      |
+  |   (1,1) to (8,8)     |
+  |                      |
+(9,0)─────────────────(9,9)
+Your border sections sit on the edges of this grid:
+S1=(0,0)  S2=(0,3)  S3=(0,6)  S4=(0,9)   ← top edge
+S5=(3,9)  S6=(5,9)  S7=(7,9)              ← right edge
+S8=(9,9)  S9=(9,6)  S10=(9,3) S11=(9,0)  ← bottom edge
+S12=(7,0) S13=(5,0) S14=(3,0)             ← left edge
+
+Step 3 — For Each Inner Square, Calculate Threat From Every Section
+For example, inner square at position (4, 4) — dead center of the field:
+Section S6 = CRITICAL (value=4), position=(5,9)
+  distance = √((4-5)² + (4-9)²) = √(1+25) = 5.1
+  threat   = 4 ÷ 5.1 = 0.78
+
+Section S1 = SAFE (value=0), position=(0,0)
+  distance = √((4-0)² + (4-0)²) = 5.6
+  threat   = 0 ÷ 5.6 = 0.0
+
+Section S14 = HIGH (value=3), position=(3,0)
+  distance = √((4-3)² + (4-0)²) = 4.1
+  threat   = 3 ÷ 4.1 = 0.73
+Take the highest threat from all 14 → 0.78 from S6.
+
+Step 4 — Convert Threat Score to Color
+threat >= 2.5  →  RED    (CRITICAL)
+threat >= 1.5  →  ORANGE (HIGH)
+threat >= 0.8  →  YELLOW (MEDIUM)
+threat >= 0.3  →  LIGHT GREEN (LOW)
+below 0.3      →  DARK GREEN  (SAFE)
+So center square (4,4) with threat 0.78 → YELLOW
+A square at (4,8) — very close to S6 on the right edge:
+distance to S6 = √((4-5)² + (8-9)²) = √2 = 1.4
+threat = 4 ÷ 1.4 = 2.85  →  RED
+
+The Result Visually
+If S6 = CRITICAL and everything else = SAFE:
+🟢 🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴  ← S6 is on right
+🟢 🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴
+🟢 🟢 🟢 🟢 🟢 🟡 🟡 🟠 🔴
+🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴 🔴
+🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴 🔴  ← S6 position
+🟢 🟢 🟢 🟢 🟢 🟡 🟡 🟠 🔴
+🟢 🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴
+Danger radiates inward from S6. The further from S6, the safer.
+
+What If Two Sections Are Dangerous?
+Say S6 = CRITICAL and S14 = HIGH:
+🔴 🟠 🟡 🟢 🟢 🟢 🟡 🟠 🔴
+🔴 🟠 🟡 🟢 🟢 🟢 🟡 🟠 🔴
+🟠 🟠 🟡 🟢 🟢 🟡 🟡 🟠 🔴
+🟠 🟡 🟢 🟢 🟢 🟡 🟠 🔴 🔴
+Each square picks the worst threat from either side. The middle stays safer because it's far from both.
+
+Full Logic in Plain English
+FOR every inner grid square:
+    highest_threat = 0
+
+    FOR every border section (S1–S14):
+        get that section's risk value (0–4)
+        calculate distance from square to that section
+        threat = risk_value ÷ distance
+
+        if threat > highest_threat:
+            highest_threat = threat
+
+    color this square based on highest_threat
+That's the entire logic. No ML involved here — this is pure geometry. The ML model gives you the risk level per section, then this math spreads it across the inner grid.
+
+Two Separate Things Working Together
+ML Model (Python API)
+    ↓
+gives risk_level per section (S1–S14)
+    ↓
+Distance-decay logic (React, runs in browser)
+    ↓
+colors each inner grid square
+    ↓
+heatmap rendered
+Want me to now build the complete React component implementing this full logic as one ready-to-use file?You said: the thing that i do now understand is how  the predict value set to the  heat map , what is the values use for prediction , what are the output and what are  e…the thing that i do now understand is how  the predict value set to the  heat map , what is the values use for prediction , what are the output and what are  explain the logicMay 4Claude responded: Let me explain the entire flow from start to finish in the simplest way possible.Let me explain the entire flow from start to finish in the simplest way possible.
+
+The Big Picture — 3 Stages
+STAGE 1          STAGE 2           STAGE 3
+Collect data  →  ML predicts  →  Heatmap shows it
+(inputs)         (output)         (display)
+
+STAGE 1 — What Goes INTO the Prediction
+These are the 16 input values you send to the API. Think of them as "the current situation of the farm right now":
+WHO  → which section are we predicting for?  e.g. S1
+
+WHEN → hour_of_day                           e.g. 23  (11 PM)
+       season                                e.g. "dry"
+
+WEATHER → temperature_c                      e.g. 22.5
+          rainfall_last_24h_mm               e.g. 12.0
+          moon_phase                         e.g. "full"
+
+FARM → crop_type                             e.g. "maize"
+       crop_maturity_stage                   e.g. 2  (harvest-ready)
+       days_to_harvest                       e.g. 3
+       water_canal_present                   e.g. 1
+       forest_distance_m                     e.g. 250
+
+HISTORY → triggered_last_1hr                e.g. 1
+          triggered_last_6hrs               e.g. 1
+          triggers_last_7days               e.g. 12
+          same_section_triggered_yesterday  e.g. 1
+          closest_detection_last_24h_m      e.g. 35.0
+          avg_risk_score_last_week          e.g. 3.5
+You send these 14 times — once per section — because each section may have different sensor history.
+
+STAGE 2 — What Comes OUT of the Prediction
+The API sends back one answer per section:
+S1  →  risk_level: "CRITICAL",  confidence: 99.7%,  color: "#ef4444"
+S2  →  risk_level: "HIGH",      confidence: 84.2%,  color: "#f97316"
+S3  →  risk_level: "MEDIUM",    confidence: 71.0%,  color: "#eab308"
+S4  →  risk_level: "LOW",       confidence: 90.1%,  color: "#22c55e"
+...and so on for all 14 sections
+That's it. The ML model only produces these 3 values per section.
+
+STAGE 3 — How It Shows on the Heatmap
+Now you have risk levels for all 14 border sections. Here is exactly how they appear:
+The Border Sections (S1–S14)
+Direct and simple — the section card gets the color straight from the API:
+API says S1 = CRITICAL  →  S1 card turns RED
+API says S7 = HIGH      →  S7 card turns ORANGE
+API says S3 = LOW       →  S3 card turns GREEN
+No calculation needed. Direct mapping.
+
+The Inner Grid Squares (chess board)
+The inner squares have no sensors. So they cannot get a risk level directly from the API.
+Instead they borrow the risk from the nearest border sections using distance.
+The logic is:
+Inner square asks:
+"Which border section is closest to me,
+ and how dangerous is that section?"
+
+The closer + more dangerous a section is → the more that square inherits its color
+Example — Square in the middle of the field:
+It is far from ALL sections
+→ every section's threat is low because of large distance
+→ square stays GREEN
+Example — Square right next to S1 (CRITICAL):
+S1 is very close → distance is small → threat is HIGH
+→ square turns RED
+Example — Square near S1 (CRITICAL) but also near S14 (SAFE):
+Threat from S1 = 4 ÷ 1.2 = 3.3  (close + dangerous)
+Threat from S14 = 0 ÷ 1.5 = 0.0  (safe, no threat)
+
+Highest threat = 3.3  →  square turns RED
+
+The Complete Flow Diagram
+        ┌─────────────────────────────────┐
+        │         YOUR APP                │
+        │                                 │
+        │  Every 30 minutes:              │
+        │  Collect 16 values per section  │
+        │  Send all 14 sections to API    │
+        └──────────────┬──────────────────┘
+                       │
+                       ▼
+        ┌─────────────────────────────────┐
+        │      PYTHON FLASK API           │
+        │                                 │
+        │  Receives 14 × 16 values        │
+        │  Feeds each into ML model       │
+        │  Returns risk_level per section │
+        └──────────────┬──────────────────┘
+                       │
+                       ▼
+        ┌─────────────────────────────────┐
+        │  RESULT: 14 risk levels         │
+        │                                 │
+        │  S1=CRITICAL  S8=LOW            │
+        │  S2=HIGH      S9=SAFE           │
+        │  S3=MEDIUM    S10=SAFE          │
+        │  ...                            │
+        └──────────────┬──────────────────┘
+                       │
+              ┌────────┴────────┐
+              ▼                 ▼
+   ┌──────────────────┐  ┌─────────────────────┐
+   │  BORDER SECTIONS │  │   INNER GRID        │
+   │                  │  │                     │
+   │  S1 card → RED   │  │  Each square checks │
+   │  S2 card → ORANGE│  │  distance to all 14 │
+   │  S3 card → YELLOW│  │  sections           │
+   │  ...             │  │  Takes worst threat │
+   │                  │  │  Gets that color    │
+   └──────────────────┘  └─────────────────────┘
+              │                 │
+              └────────┬────────┘
+                       ▼
+        ┌─────────────────────────────────┐
+        │         HEATMAP                 │
+        │                                 │
+        │   S1  S2  S3  S4                │
+        │  🔴  🟠  🟡  🟢               │
+        │S14 🟢🟡🟠🔴 S5               │
+        │S13 🟢🟢🟠🔴 S6               │
+        │S12 🟢🟢🟡🟠 S7               │
+        │  🟢  🟢  🟢  🟢               │
+        │   S11 S10  S9  S8               │
+        └─────────────────────────────────┘
+
+One Sentence Summary for Each Stage
+StageWhat happensWho does itStage 1Collect farm + weather + sensor history dataYour React appStage 2ML model reads those values → outputs risk levelPython Flask APIStage 3aBorder section cards get colored directlyReact (direct)Stage 3bInner squares get colored by distance mathReact (calculation)
+
+Is this clear now? The part that confuses most people is Stage 3b — the inner grid uses no ML at all, it purely uses geometry to spread the border colors inward. Want me to now build the full React component that does all of this?
+
+what is the login use to diplay these prediction in heatmapMay 2Claude responded: The logic is the distance-decay calculation I showed — let me explain it step by step very clearly.The logic is the distance-decay calculation I showed — let me explain it step by step very clearly.
+
+The Core Idea
+You have 14 border sections each with a risk level from the API.
+You have inner grid squares (chess board).
+The question is: what color should each inner square be?
+The answer:
+
+Each square looks at all 14 sections, finds which one is most threatening relative to its distance, and takes that color.
+
+
+Step by Step Logic
+Step 1 — Give Each Risk Level a Number
+SAFE     = 0
+LOW      = 1
+MEDIUM   = 2
+HIGH     = 3
+CRITICAL = 4
+Why? Because math needs numbers, not words.
+
+Step 2 — Give Every Section a Position on the Grid
+Imagine your whole heatmap is a 10×10 coordinate grid:
+(0,0)─────────────────(0,9)
+  |                      |
+  |   inner squares      |
+  |   (1,1) to (8,8)     |
+  |                      |
+(9,0)─────────────────(9,9)
+Your border sections sit on the edges of this grid:
+S1=(0,0)  S2=(0,3)  S3=(0,6)  S4=(0,9)   ← top edge
+S5=(3,9)  S6=(5,9)  S7=(7,9)              ← right edge
+S8=(9,9)  S9=(9,6)  S10=(9,3) S11=(9,0)  ← bottom edge
+S12=(7,0) S13=(5,0) S14=(3,0)             ← left edge
+
+Step 3 — For Each Inner Square, Calculate Threat From Every Section
+For example, inner square at position (4, 4) — dead center of the field:
+Section S6 = CRITICAL (value=4), position=(5,9)
+  distance = √((4-5)² + (4-9)²) = √(1+25) = 5.1
+  threat   = 4 ÷ 5.1 = 0.78
+
+Section S1 = SAFE (value=0), position=(0,0)
+  distance = √((4-0)² + (4-0)²) = 5.6
+  threat   = 0 ÷ 5.6 = 0.0
+
+Section S14 = HIGH (value=3), position=(3,0)
+  distance = √((4-3)² + (4-0)²) = 4.1
+  threat   = 3 ÷ 4.1 = 0.73
+Take the highest threat from all 14 → 0.78 from S6.
+
+Step 4 — Convert Threat Score to Color
+threat >= 2.5  →  RED    (CRITICAL)
+threat >= 1.5  →  ORANGE (HIGH)
+threat >= 0.8  →  YELLOW (MEDIUM)
+threat >= 0.3  →  LIGHT GREEN (LOW)
+below 0.3      →  DARK GREEN  (SAFE)
+So center square (4,4) with threat 0.78 → YELLOW
+A square at (4,8) — very close to S6 on the right edge:
+distance to S6 = √((4-5)² + (8-9)²) = √2 = 1.4
+threat = 4 ÷ 1.4 = 2.85  →  RED
+
+The Result Visually
+If S6 = CRITICAL and everything else = SAFE:
+🟢 🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴  ← S6 is on right
+🟢 🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴
+🟢 🟢 🟢 🟢 🟢 🟡 🟡 🟠 🔴
+🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴 🔴
+🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴 🔴  ← S6 position
+🟢 🟢 🟢 🟢 🟢 🟡 🟡 🟠 🔴
+🟢 🟢 🟢 🟢 🟢 🟢 🟡 🟠 🔴
+Danger radiates inward from S6. The further from S6, the safer.
+
+What If Two Sections Are Dangerous?
+Say S6 = CRITICAL and S14 = HIGH:
+🔴 🟠 🟡 🟢 🟢 🟢 🟡 🟠 🔴
+🔴 🟠 🟡 🟢 🟢 🟢 🟡 🟠 🔴
+🟠 🟠 🟡 🟢 🟢 🟡 🟡 🟠 🔴
+🟠 🟡 🟢 🟢 🟢 🟡 🟠 🔴 🔴
+Each square picks the worst threat from either side. The middle stays safer because it's far from both.
+
+Full Logic in Plain English
+FOR every inner grid square:
+    highest_threat = 0
+
+    FOR every border section (S1–S14):
+        get that section's risk value (0–4)
+        calculate distance from square to that section
+        threat = risk_value ÷ distance
+
+        if threat > highest_threat:
+            highest_threat = threat
+
+    color this square based on highest_threat
+That's the entire logic. No ML involved here — this is pure geometry. The ML model gives you the risk level per section, then this math spreads it across the inner grid.
+
+Two Separate Things Working Together
+ML Model (Python API)
+    ↓
+gives risk_level per section (S1–S14)
+    ↓
+Distance-decay logic (React, runs in browser)
+    ↓
+colors each inner grid square
+    ↓
+heatmap rendered
+Want me to now build the complete React component implementing this full logic as one ready-to-use file?You said: the thing that i do now understand is how  the predict value set to the  heat map , what is the values use for prediction , what are the output and what are  e…the thing that i do now understand is how  the predict value set to the  heat map , what is the values use for prediction , what are the output and what are  explain the logicMay 4Claude responded: Let me explain the entire flow from start to finish in the simplest way possible.Let me explain the entire flow from start to finish in the simplest way possible.
+
+The Big Picture — 3 Stages
+STAGE 1          STAGE 2           STAGE 3
+Collect data  →  ML predicts  →  Heatmap shows it
+(inputs)         (output)         (display)
+
+STAGE 1 — What Goes INTO the Prediction
+These are the 16 input values you send to the API. Think of them as "the current situation of the farm right now":
+WHO  → which section are we predicting for?  e.g. S1
+
+WHEN → hour_of_day                           e.g. 23  (11 PM)
+       season                                e.g. "dry"
+
+WEATHER → temperature_c                      e.g. 22.5
+          rainfall_last_24h_mm               e.g. 12.0
+          moon_phase                         e.g. "full"
+
+FARM → crop_type                             e.g. "maize"
+       crop_maturity_stage                   e.g. 2  (harvest-ready)
+       days_to_harvest                       e.g. 3
+       water_canal_present                   e.g. 1
+       forest_distance_m                     e.g. 250
+
+HISTORY → triggered_last_1hr                e.g. 1
+          triggered_last_6hrs               e.g. 1
+          triggers_last_7days               e.g. 12
+          same_section_triggered_yesterday  e.g. 1
+          closest_detection_last_24h_m      e.g. 35.0
+          avg_risk_score_last_week          e.g. 3.5
+You send these 14 times — once per section — because each section may have different sensor history.
+
+STAGE 2 — What Comes OUT of the Prediction
+The API sends back one answer per section:
+S1  →  risk_level: "CRITICAL",  confidence: 99.7%,  color: "#ef4444"
+S2  →  risk_level: "HIGH",      confidence: 84.2%,  color: "#f97316"
+S3  →  risk_level: "MEDIUM",    confidence: 71.0%,  color: "#eab308"
+S4  →  risk_level: "LOW",       confidence: 90.1%,  color: "#22c55e"
+...and so on for all 14 sections
+That's it. The ML model only produces these 3 values per section.
+
+STAGE 3 — How It Shows on the Heatmap
+Now you have risk levels for all 14 border sections. Here is exactly how they appear:
+The Border Sections (S1–S14)
+Direct and simple — the section card gets the color straight from the API:
+API says S1 = CRITICAL  →  S1 card turns RED
+API says S7 = HIGH      →  S7 card turns ORANGE
+API says S3 = LOW       →  S3 card turns GREEN
+No calculation needed. Direct mapping.
+
+The Inner Grid Squares (chess board)
+The inner squares have no sensors. So they cannot get a risk level directly from the API.
+Instead they borrow the risk from the nearest border sections using distance.
+The logic is:
+Inner square asks:
+"Which border section is closest to me,
+ and how dangerous is that section?"
+
+The closer + more dangerous a section is → the more that square inherits its color
+Example — Square in the middle of the field:
+It is far from ALL sections
+→ every section's threat is low because of large distance
+→ square stays GREEN
+Example — Square right next to S1 (CRITICAL):
+S1 is very close → distance is small → threat is HIGH
+→ square turns RED
+Example — Square near S1 (CRITICAL) but also near S14 (SAFE):
+Threat from S1 = 4 ÷ 1.2 = 3.3  (close + dangerous)
+Threat from S14 = 0 ÷ 1.5 = 0.0  (safe, no threat)
+
+Highest threat = 3.3  →  square turns RED
+
+The Complete Flow Diagram
+        ┌─────────────────────────────────┐
+        │         YOUR APP                │
+        │                                 │
+        │  Every 30 minutes:              │
+        │  Collect 16 values per section  │
+        │  Send all 14 sections to API    │
+        └──────────────┬──────────────────┘
+                       │
+                       ▼
+        ┌─────────────────────────────────┐
+        │      PYTHON FLASK API           │
+        │                                 │
+        │  Receives 14 × 16 values        │
+        │  Feeds each into ML model       │
+        │  Returns risk_level per section │
+        └──────────────┬──────────────────┘
+                       │
+                       ▼
+        ┌─────────────────────────────────┐
+        │  RESULT: 14 risk levels         │
+        │                                 │
+        │  S1=CRITICAL  S8=LOW            │
+        │  S2=HIGH      S9=SAFE           │
+        │  S3=MEDIUM    S10=SAFE          │
+        │  ...                            │
+        └──────────────┬──────────────────┘
+                       │
+              ┌────────┴────────┐
+              ▼                 ▼
+   ┌──────────────────┐  ┌─────────────────────┐
+   │  BORDER SECTIONS │  │   INNER GRID        │
+   │                  │  │                     │
+   │  S1 card → RED   │  │  Each square checks │
+   │  S2 card → ORANGE│  │  distance to all 14 │
+   │  S3 card → YELLOW│  │  sections           │
+   │  ...             │  │  Takes worst threat │
+   │                  │  │  Gets that color    │
+   └──────────────────┘  └─────────────────────┘
+              │                 │
+              └────────┬────────┘
+                       ▼
+        ┌─────────────────────────────────┐
+        │         HEATMAP                 │
+        │                                 │
+        │   S1  S2  S3  S4                │
+        │  🔴  🟠  🟡  🟢               │
+        │S14 🟢🟡🟠🔴 S5               │
+        │S13 🟢🟢🟠🔴 S6               │
+        │S12 🟢🟢🟡🟠 S7               │
+        │  🟢  🟢  🟢  🟢               │
+        │   S11 S10  S9  S8               │
+        └─────────────────────────────────┘
+
+One Sentence Summary for Each Stage
+StageWhat happensWho does itStage 1Collect farm + weather + sensor history dataYour React appStage 2ML model reads those values → outputs risk levelPython Flask APIStage 3aBorder section cards get colored directlyReact (direct)Stage 3bInner squares get colored by distance mathReact (calculation)  -----))))<- basic idea about peoject with ai convercation >
+
+Is this clear now? The part that confuses most people is Stage 3b — the inner grid uses no ML at all, it purely uses geometry to spread the border colors inward. Want me to now build the full React component that does all of this?
+
+
+ this explin how prediction odel word same as when iot model works senor sow the distent that elepehnt detected  base on the  distance it must be color 
+
+
+
+
+  and  this how model predict {
+    "section_id": "S11",
+    "risk_level": "LOW",
+    "probabilities": {
+        "CRITICAL": 0.0,
+        "HIGH": 0.0277,
+        "LOW": 0.6671,
+        "MEDIUM": 0.3052
+    },
+    "top_risk_factor": "triggered_last_1hr",
+    "time_decay_factor_used": 0.7672
+
+
+and use firenase snpachat for update the sensor data then atewr every five minith store that data in array then sent to the mongidb backend 
+
+{
+  "section_id": "S11",
+  "hour_of_day": 3,
+  "is_night": 1,
+  "season": "dry",
+  "temperature_c": 30.5,
+  "rainfall_last_24h_mm": 10.5,
+  "moon_phase": "quarter",
+  "crop_type": "maize",
+  "crop_maturity_stage": "growing",
+  "days_to_harvest": 35,
+  "water_canal_present": 0,
+  "forest_distance_m": 656,
+  "triggered_last_1hr": 0,
+  "triggered_last_6hrs": 1,
+  "triggers_last_7days": 0,
+  "same_section_triggered_yesterday": 1,
+  "closest_detection_last_24h_m": 2119,
+  "avg_risk_score_last_week": 0.6,
+  "neighbor_max_risk_score": 0.72,
+  "neighbor_any_triggered_1hr": 0,
+  "minutes_since_last_trigger": 53,
+  "time_decay_factor": 0.7672,
+  "risk_level": "LOW"
+} prediction  model filed 
+
+
+ creat only these for now 
